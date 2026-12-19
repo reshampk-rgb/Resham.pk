@@ -28,7 +28,8 @@ main{max-width:720px;margin:0 auto;padding:18px 12px 8px}
 .trust div::before{content:"✦";display:block;color:var(--gold);font-size:15px;margin-bottom:2px}
 .trust b{display:block;color:var(--maroon);font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;font-weight:600}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card>a{text-decoration:none;display:block}
+.card>a{text-decoration:none;display:block;position:relative}
+.code{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:var(--maroon);font:600 12px system-ui,sans-serif;padding:3px 8px;border-radius:6px;letter-spacing:.3px}
 .card img,.ph{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--line);box-shadow:0 6px 16px rgba(20,87,58,.12)}
 .name{display:block;margin-top:8px;font-size:15px;font-weight:600;line-height:1.3}
 .price{display:block;font-size:14px;color:var(--maroon)}
@@ -96,10 +97,10 @@ async function fetchData(){
     const g = k => (r[at(k)] || "").trim();
     const name = g("naam");
     if (!name) return;
-    if (!map.has(name)) map.set(name, { name, price: g("price"), photos: [] });
+    if (!map.has(name)) map.set(name, { name, price: g("price"), code: g("code"), photos: [] });
     map.get(name).photos.push({ color: g("rang") || "-", src: imgSrc(g("tasveer")) });
   });
-  products = [...map.values()];
+  products = [...map.values()].map((p, i) => ({ ...p, code: p.code || ("#" + String(i + 1).padStart(3, "0")) }));
 }
 
 function renderGrid(){
@@ -111,8 +112,8 @@ function renderGrid(){
   else g.innerHTML = '<div class="grid">' + products.map((p, i) => {
     const first = p.photos.find(x => x.src);
     const img = first ? `<img src="${esc(first.src)}" alt="${esc(p.name)}">` : '<div class="ph"></div>';
-    const link = esc(waLink(`Assalam o Alaikum! Mujhe ${p.name} ka order dena hai. Price: ${p.price}`));
-    return `<div class="card"><a href="#p${i}">${img}<span class="name">${esc(p.name)}</span><span class="price">${esc(pr(p.price))}</span></a><a class="wa" target="_blank" rel="noopener" href="${link}">WhatsApp par order</a></div>`;
+    const link = esc(waLink(`Assalam o Alaikum! Mujhe ${p.name} (code: ${p.code}) ka order dena hai. Price: ${p.price}`));
+    return `<div class="card"><a href="#p${i}">${img}<span class="code">${esc(p.code)}</span><span class="name">${esc(p.name)}</span><span class="price">${esc(pr(p.price))}</span></a><a class="wa" target="_blank" rel="noopener" href="${link}">WhatsApp par order</a></div>`;
   }).join("") + '</div>';
 }
 
@@ -135,14 +136,14 @@ function detail(i){
   const pics = p.photos.map(x => `
     <figure>
       ${x.src ? `<img src="${esc(x.src)}" alt="${esc(p.name)}, ${esc(x.color)}">` : '<div class="ph"></div>'}
-      <figcaption>Rang: ${esc(x.color)}</figcaption>
-      <a class="wa" target="_blank" rel="noopener" href="${esc(waLink(`Assalam o Alaikum! Mujhe ${p.name} (rang: ${x.color}) ka order dena hai. Price: ${p.price}`))}">WhatsApp par order</a>
+      <figcaption>Rang: ${esc(x.color)} | Code: ${esc(p.code)}</figcaption>
+      <a class="wa" target="_blank" rel="noopener" href="${esc(waLink(`Assalam o Alaikum! Mujhe ${p.name} (code: ${p.code}, rang: ${x.color}) ka order dena hai. Price: ${p.price}`))}">WhatsApp par order</a>
     </figure>`).join("");
   app.innerHTML = `
     <main>
       <a class="back" href="#">Wapas list par jayen</a>
       <h1>${esc(p.name)}</h1>
-      <p class="dprice">${esc(pr(p.price))} &middot; Unstitched suit</p>
+      <p class="dprice">${esc(pr(p.price))} &middot; Unstitched suit</p><p class="hint">Suit code: <b>${esc(p.code)}</b></p>
       <p class="hint">7 din ki wapsi &middot; Cash on Delivery</p>
       <div class="pics">${pics}</div>
       <section class="order">
@@ -171,7 +172,7 @@ function order(p){
   if (!naam || !shehar || !pata || !phone) return say("msg", "Barah-e-karam naam, shehar, pata aur phone number tamam bhar dein.");
   say("msg", "");
   const q = Math.max(1, parseInt(val("qty"), 10) || 1);
-  const text = `Assalam o Alaikum! Mujhe ye suit order karni hai:\nSuit: ${p.name}\nRang: ${val("rang")}\nTadad: ${q}\nPrice: ${pr(p.price)}\n\nNaam: ${naam}\nShehar: ${shehar}\nPata: ${pata}\nPhone: ${phone}`;
+  const text = `Assalam o Alaikum! Mujhe ye suit order karni hai:\nSuit: ${p.name}\nCode: ${p.code}\nRang: ${val("rang")}\nTadad: ${q}\nPrice: ${pr(p.price)}\n\nNaam: ${naam}\nShehar: ${shehar}\nPata: ${pata}\nPhone: ${phone}`;
   window.open(waLink(text), "_blank", "noopener");
 }
 

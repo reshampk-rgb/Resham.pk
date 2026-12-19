@@ -52,6 +52,7 @@ input,textarea,select{display:block;width:100%;margin-top:5px;padding:11px;font:
 textarea{min-height:84px;resize:vertical}
 .msg{min-height:22px;margin:0 0 8px;font-size:14px;color:var(--danger)}
 .footer{text-align:center;color:var(--muted);font-size:14px;line-height:1.6;padding:28px 16px 36px}
+.catalog{display:block;margin:0 0 18px;padding:14px;border-radius:10px;background:var(--gold);color:#1d2b24;text-align:center;font:600 17px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(20,87,58,.15)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 </head>
@@ -122,7 +123,7 @@ function list(){
     <main>
       <p class="intro">Assalam o Alaikum! Resham.pk par aapka dil se khush aamdeed.</p>
       <div class="hero"><h2>Nayi Collection</h2><p>Sasti aur khoobsurat suits dekhne aur kharidne ke liye yahan tashreef laiye.</p></div>
-      <div class="trust"><div><b>WhatsApp</b>par order</div><div><b>Asaan</b>order form</div><div><b>7 din</b>ki wapsi</div><div><b>Cash on</b>Delivery</div></div>
+      <a class="catalog" target="_blank" rel="noopener" href="https://wa.me/c/923238870701">Poora catalog dekhein</a><div class="trust"><div><b>WhatsApp</b>par order</div><div><b>Asaan</b>order form</div><div><b>7 din</b>ki wapsi</div><div><b>Cash on</b>Delivery</div></div>
       <div id="grid"></div>
     </main>${FOOT}`;
   renderGrid();

@@ -54,6 +54,14 @@ textarea{min-height:84px;resize:vertical}
 .msg{min-height:22px;margin:0 0 8px;font-size:14px;color:var(--danger)}
 .footer{text-align:center;color:var(--muted);font-size:14px;line-height:1.6;padding:28px 16px 36px}
 .catalog{display:block;margin:0 0 18px;padding:14px;border-radius:10px;background:var(--gold);color:#1d2b24;text-align:center;font:600 17px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(20,87,58,.15)}
+.gal{margin:14px 0 0}
+.gal img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--line);box-shadow:0 6px 16px rgba(20,87,58,.12)}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 0}
+.th{padding:0;border:2px solid transparent;border-radius:10px;background:var(--field);cursor:pointer;overflow:hidden;color:var(--muted);font:12px system-ui,sans-serif}
+.th img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--line)}
+.th span{display:block;padding:4px 2px}
+.th.on{border-color:var(--gold)}
+#ordwa{margin:12px 0 4px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 </head>
@@ -133,23 +141,23 @@ function list(){
 function detail(i){
   const p = products[i];
   page = "detail:" + i;
-  const pics = p.photos.map(x => `
-    <figure>
-      ${x.src ? `<img src="${esc(x.src)}" alt="${esc(p.name)}, ${esc(x.color)}">` : '<div class="ph"></div>'}
-      <figcaption>Rang: ${esc(x.color)} | Code: ${esc(p.code)}</figcaption>
-      <a class="wa" target="_blank" rel="noopener" href="${esc(waLink(`Assalam o Alaikum! Mujhe ${p.name} (code: ${p.code}, rang: ${x.color}) ka order dena hai. Price: ${p.price}`))}">WhatsApp par order</a>
-    </figure>`).join("");
+  const photos = p.photos;
+  const thumbs = photos.map((x, j) => `<button type="button" class="th${j === 0 ? " on" : ""}" data-j="${j}"><img ${x.src ? `src="${esc(x.src)}"` : ""} alt="${esc(x.color)}"><span>${esc(x.color)}</span></button>`).join("");
   app.innerHTML = `
     <main>
       <a class="back" href="#">Wapas list par jayen</a>
       <h1>${esc(p.name)}</h1>
-      <p class="dprice">${esc(pr(p.price))} &middot; Unstitched suit</p><p class="hint">Suit code: <b>${esc(p.code)}</b></p>
-      <p class="hint">7 din ki wapsi &middot; Cash on Delivery</p>
-      <div class="pics">${pics}</div>
+      <p class="dprice">${esc(pr(p.price))} &middot; Unstitched suit</p>
+      <p class="hint">Suit code: <b>${esc(p.code)}</b> &middot; 7 din ki wapsi &middot; Cash on Delivery</p>
+      <div class="gal">
+        <img id="main" alt="${esc(p.name)}">
+        <div class="thumbs">${thumbs}</div>
+      </div>
+      <a class="wa" id="ordwa" target="_blank" rel="noopener" href="#">WhatsApp par is suit ka order karein</a>
       <section class="order">
         <h2>Order kaise karein</h2>
         <p class="hint">Neeche apna naam, shehar ka naam, pata aur phone number likhein. Phir "WhatsApp par detail bhejein" dabayen, aapka order hamare WhatsApp par pahunch jayega.</p>
-        <label>Rang<select id="rang">${p.photos.map(x => `<option>${esc(x.color)}</option>`).join("")}</select></label>
+        <label>Rang<select id="rang">${photos.map(x => `<option>${esc(x.color)}</option>`).join("")}</select></label>
         <label>Kitne suit chahiye?<input id="qty" type="number" min="1" value="1"></label>
         <div class="sum" id="sum"></div>
         <label>Naam<input id="naam" autocomplete="name"></label>
@@ -161,10 +169,20 @@ function detail(i){
       </section>
     </main>${FOOT}`;
   const upd = () => { const q = Math.max(1, parseInt(val("qty"), 10) || 1); document.getElementById("sum").textContent = `Suit: ${p.name} | Rang: ${val("rang")} | Tadad: ${q} | Total: Rs. ${(q * num(p.price)).toLocaleString("en-PK")}`; };
+  const setColor = j => {
+    const x = photos[j] || { color: "-", src: "" };
+    const m = document.getElementById("main");
+    if (x.src) m.src = x.src; else m.removeAttribute("src");
+    document.querySelectorAll(".th").forEach((b, k) => b.classList.toggle("on", k === j));
+    document.getElementById("rang").value = x.color;
+    document.getElementById("ordwa").href = waLink(`Assalam o Alaikum! Mujhe ${p.name} (code: ${p.code}, rang: ${x.color}) ka order dena hai. Price: ${p.price}`);
+    upd();
+  };
+  document.querySelectorAll(".th").forEach(b => b.onclick = () => setColor(+b.dataset.j));
+  document.getElementById("rang").onchange = e => setColor(Math.max(0, photos.findIndex(x => x.color === e.target.value)));
   document.getElementById("qty").oninput = upd;
-  document.getElementById("rang").onchange = upd;
   document.getElementById("send").onclick = () => order(p);
-  upd();
+  setColor(0);
 }
 
 function order(p){
